@@ -91,7 +91,7 @@ only a run number instead of a line number are shown as `S` + destination.
 | `manifest.webmanifest` | PWA manifest (app name, icons, standalone display) |
 | `sw.js` | Service worker: caches the app shell for offline start |
 | `icons/` | App icons (192/512, maskable, Apple touch icon) |
-| `fonts/` | VT323 (latin + latin-ext), SIL Open Font License 1.1 (`fonts/OFL.txt`) |
+| `fonts/` | Jersey 10 (latin + latin-ext), SIL Open Font License 1.1 (`fonts/OFL.txt`) |
 | `start-board.bat` | Convenience launcher for Windows |
 | `build-site.bat` / `build-site.ps1` | Copies the web files into `docs/` for publishing |
 | `publish.bat` / `publish.ps1` | Rebuilds `docs/`, commits and pushes to GitHub |
