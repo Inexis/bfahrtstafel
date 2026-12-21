@@ -116,6 +116,31 @@ button {
   width: min(100%, 640px);
   margin: 0 auto;
   padding: clamp(20px, 5vw, 44px) clamp(18px, 5vw, 32px) 56px;
+  /* Volle Höhe, damit die Suchseite mittig stehen kann. Favoriten und Tafel
+     beginnen weiterhin oben. */
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Suchseite: Kopfzeile + Suchfeld (und Treffer) mittig im sichtbaren Bereich.
+   margin: auto 0 zentriert nur, solange Platz da ist; wird die Trefferliste
+   länger als der Bildschirm, beginnt der Inhalt oben und bleibt scrollbar.
+   Der negative Aussenabstand unten gleicht das unterschiedliche Padding von
+   .app (oben kleiner als unten) aus, damit die Mitte exakt der Bildschirm-
+   mitte entspricht. */
+#view-search {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin-bottom: calc(clamp(20px, 5vw, 44px) - 56px);
+}
+
+.search-view__inner {
+  width: 100%;
+  margin-top: auto;
+  margin-bottom: auto;
 }
 
 /* Kopfzeile einer Ansicht */

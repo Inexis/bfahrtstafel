@@ -23,29 +23,31 @@
 
     <!-- ===================== 1 · Suche ===================== -->
     <section class="view" id="view-search" aria-labelledby="search-title" hidden>
-      <header class="topbar">
-        <h1 class="topbar__title" id="search-title">Suchen</h1>
-        <a class="btn" href="#/favoriten">Favoriten</a>
-      </header>
+      <div class="search-view__inner">
+        <header class="topbar">
+          <h1 class="topbar__title" id="search-title">Suchen</h1>
+          <a class="btn" href="#/favoriten">Favoriten</a>
+        </header>
 
-      <form class="search" id="search-form" role="search" novalidate>
-        <label class="sr-only" for="search-input">Haltestelle in Zürich suchen</label>
-        <input
-          class="search__input"
-          id="search-input"
-          name="q"
-          type="search"
-          placeholder="Haltestelle suchen …"
-          autocomplete="off"
-          autocapitalize="off"
-          autocorrect="off"
-          spellcheck="false"
-          enterkeyhint="search"
-        >
-      </form>
+        <form class="search" id="search-form" role="search" novalidate>
+          <label class="sr-only" for="search-input">Haltestelle in Zürich suchen</label>
+          <input
+            class="search__input"
+            id="search-input"
+            name="q"
+            type="search"
+            placeholder="Haltestelle suchen …"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="search"
+          >
+        </form>
 
-      <ul class="results" id="search-results" aria-label="Suchergebnisse" hidden></ul>
-      <p class="message" id="search-message" role="status" hidden></p>
+        <ul class="results" id="search-results" aria-label="Suchergebnisse" hidden></ul>
+        <p class="message" id="search-message" role="status" hidden></p>
+      </div>
     </section>
 
     <!-- ===================== 2 · Favoriten ===================== -->

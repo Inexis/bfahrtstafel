@@ -81,6 +81,7 @@
     view: null, // 'search' | 'favorites' | 'board'
     returnHash: '#/', // wohin der Zurück-Pfeil auf der Tafel führt
     boardStopHint: null, // { id, name } der gerade angetippten Haltestelle
+    backPending: false, // verhindert doppeltes Zurückgehen bei schnellem Doppeltippen
   };
 
   const board = {
@@ -138,13 +139,28 @@
 
   function handleRoute() {
     const route = parseRoute();
+    const previousView = state.view;
+    state.backPending = false;
+
+    // Kam diese Ansicht durch Navigation innerhalb der App zustande, wird der
+    // aktuelle History-Eintrag markiert. Nur markierte Einträge haben einen
+    // vorherigen App-Eintrag, zu dem der Zurück-Pfeil zurückgehen kann.
+    // (Beim direkt geöffneten Link – Lesezeichen, installierte App-Startseite –
+    // ist der Eintrag nicht markiert.)
+    if (previousView !== null) {
+      try {
+        window.history.replaceState({ inApp: true }, '');
+      } catch (error) {
+        // nicht verfügbar (z. B. file:// in manchen Browsern) – dann wie direkter Link
+      }
+    }
 
     if (route.name === 'board') {
       // Zurück-Pfeil führt zu der Ansicht, aus der die Tafel geöffnet wurde.
-      if (state.view === 'favorites') {
+      if (previousView === 'favorites') {
         state.returnHash = '#/favoriten';
         leaveFavorites();
-      } else if (state.view === 'search') {
+      } else if (previousView === 'search') {
         state.returnHash = '#/';
       }
 
@@ -154,8 +170,8 @@
       return;
     }
 
-    if (state.view === 'board') leaveBoard();
-    if (state.view === 'favorites') leaveFavorites();
+    if (previousView === 'board') leaveBoard();
+    if (previousView === 'favorites') leaveFavorites();
 
     if (route.name === 'favorites') {
       showView('favorites');
@@ -171,6 +187,29 @@
     }
 
     window.scrollTo(0, 0);
+  }
+
+  /**
+   * Zurück-Pfeil in der App: Wurde die Ansicht aus der App heraus geöffnet,
+   * geht der Pfeil in der History zurück, statt einen neuen Eintrag anzulegen.
+   * So sammeln sich bei „Favoriten → Suche → Favoriten → …“ keine Einträge an:
+   * Android-Zurück führt von Favoriten zur Suche und von dort aus der App.
+   * Bei direkt geöffnetem Link (z. B. Lesezeichen auf die Tafel) wird der
+   * aktuelle Eintrag ersetzt, damit Zurück danach ebenfalls die App verlässt.
+   */
+  function goBackTo(targetHash) {
+    const fromApp = Boolean(window.history.state && window.history.state.inApp);
+
+    if (fromApp) {
+      if (state.backPending) return;
+      state.backPending = true;
+      window.setTimeout(() => {
+        state.backPending = false;
+      }, 800);
+      window.history.back();
+    } else {
+      window.location.replace(targetHash);
+    }
   }
 
   /** Öffnet die Tafel für eine Haltestelle aus der Suche oder den Favoriten. */
@@ -1094,6 +1133,16 @@
   els.searchInput.addEventListener('input', onSearchInput);
   els.searchForm.addEventListener('submit', onSearchSubmit);
   els.favoriteToggle.addEventListener('click', onFavoriteToggle);
+
+  els.boardBack.addEventListener('click', (event) => {
+    event.preventDefault();
+    goBackTo(state.returnHash);
+  });
+
+  els.favoritesBack.addEventListener('click', (event) => {
+    event.preventDefault();
+    goBackTo('#/');
+  });
 
   // Service Worker für die gehostete Version (Android/iPhone): cached die
   // App-Hülle, damit die App auch ohne Verbindung startet. Beim lokalen Öffnen
