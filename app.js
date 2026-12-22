@@ -56,7 +56,7 @@
   ];
 
   const TIME_ZONE = 'Europe/Zurich';
-  const NOW_WINDOW_MS = 20000; // ab 20 s vor Abfahrt: keine Minuten mehr, nur noch ggf. das Symbol
+  const NOW_WINDOW_MS = 20000; // ab 20 s vor Abfahrt: Anzeige 0′ (eingetroffen)
   const DROP_AFTER_MS = 15000; // 15 s nach erwarteter Abfahrt: Zeile verschwindet
   const LATE_THRESHOLD_MS = 30000; // ab 30 s Abweichung gilt eine Abfahrt als verspätet
   const ALLOWED_STOP_ICONS = new Set(['bus', 'tram', 'train']);
@@ -1099,7 +1099,7 @@
       if (remainingMs <= -DROP_AFTER_MS) continue; // schon abgefahren
 
       // Minuten bis zur erwarteten Abfahrt (Fahrplan + Verspätung).
-      // Kurz vor der Abfahrt keine Zahl mehr.
+      // Kurz vor bzw. bei der Abfahrt wird 0′ angezeigt.
       const isDueNow = remainingMs <= NOW_WINDOW_MS;
       const minutes = isDueNow ? null : Math.max(1, Math.ceil(remainingMs / 60000));
 
@@ -1197,37 +1197,6 @@
     }
   }
 
-  /**
-   * Pixel-Bus-Logo als Inline-SVG – erscheint in der Minuten-Spalte, wenn die
-   * Abfahrt unmittelbar bevorsteht („jetzt“) und sonst keine Zahl da wäre.
-   */
-  function createBusLogoIcon() {
-    const ns = 'http://www.w3.org/2000/svg';
-    const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('class', 'bus-icon');
-    svg.setAttribute('viewBox', '0 0 16 15');
-    svg.setAttribute('aria-hidden', 'true');
-    svg.setAttribute('focusable', 'false');
-
-    const group = document.createElementNS(ns, 'g');
-    group.setAttribute('fill', 'currentColor');
-    for (let row = 0; row < LOGO_GRID.length; row++) {
-      const line = LOGO_GRID[row];
-      for (let col = 0; col < 16; col++) {
-        if (line[col] !== '#') continue;
-        const rect = document.createElementNS(ns, 'rect');
-        rect.setAttribute('x', (col + 0.07).toFixed(2));
-        rect.setAttribute('y', (row + 0.07).toFixed(2));
-        rect.setAttribute('width', '0.86');
-        rect.setAttribute('height', '0.86');
-        rect.setAttribute('rx', '0.12');
-        group.appendChild(rect);
-      }
-    }
-    svg.appendChild(group);
-    return svg;
-  }
-
   function buildDepartureRow(dep, extraClass) {
     const row = document.createElement('div');
     row.className = extraClass ? `dep ${extraClass}` : 'dep';
@@ -1249,23 +1218,15 @@
     route.append(line, document.createTextNode(' '), destination);
 
     // Rechts: die Minuten (4′). Die Zeitspalte hat in jeder Zeile dieselbe
-    // Breite (auch ohne Zahl, z. B. bei "Abfahrt jetzt").
+    // Breite und ist rechtsbündig – so stehen die Minuten unter der Uhr.
     const right = document.createElement('span');
     right.className = 'dep__right';
 
     const minutes = document.createElement('span');
     minutes.className = 'dep__minutes';
-    if (dep.minutes !== null) {
-      minutes.textContent = `${dep.minutes}′`;
-    } else {
-      // Abfahrt steht unmittelbar bevor: Bus-Logo statt leerer Minuten.
-      minutes.classList.add('dep__minutes--now');
-      minutes.appendChild(createBusLogoIcon());
-      const note = document.createElement('span');
-      note.className = 'sr-only';
-      note.textContent = 'jetzt';
-      minutes.appendChild(note);
-    }
+    // Sobald die Abfahrt unmittelbar bevorsteht bzw. eingetroffen ist (minutes
+    // ist dann null), steht dort 0′ statt einer leeren Spalte.
+    minutes.textContent = `${dep.minutes !== null ? dep.minutes : 0}′`;
     right.appendChild(minutes);
 
     row.append(route, right);
