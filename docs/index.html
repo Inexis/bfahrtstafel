@@ -15,7 +15,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Abfahrtstafel">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23000'/%3E%3Cpath d='M12 2.8l2.8 5.7 6.3.9-4.5 4.4 1 6.2L12 17.1 6.4 20l1-6.2L2.9 9.4l6.3-.9z' fill='%23ffd60a'/%3E%3C/svg%3E">
+  <link rel="icon" id="app-favicon" type="image/svg+xml" href="icons/logo.svg">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -26,7 +26,15 @@
       <div class="search-view__inner">
         <header class="topbar">
           <h1 class="topbar__title" id="search-title">Suchen</h1>
-          <a class="btn" href="#/favoriten">Favoriten</a>
+          <div class="topbar__actions">
+            <a class="iconbtn iconbtn--settings" id="settings-link" href="#/einstellungen" aria-label="Einstellungen" title="Einstellungen">
+              <svg class="icon icon--gear" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="3.2"/>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+              </svg>
+            </a>
+            <a class="btn" href="#/favoriten">Favoriten</a>
+          </div>
         </header>
 
         <form class="search" id="search-form" role="search" novalidate>
@@ -64,7 +72,108 @@
       <p class="message" id="favorites-empty" hidden>Noch keine Favoriten. Öffne eine Haltestelle und tippe auf den Stern, um sie hier zu speichern.</p>
     </section>
 
-    <!-- ===================== 3 · Abfahrtstafel ===================== -->
+    <!-- ===================== 3 · Einstellungen ===================== -->
+    <section class="view" id="view-settings" aria-labelledby="settings-title" hidden>
+      <header class="topbar">
+        <a class="iconbtn iconbtn--back" id="settings-back" href="#/" aria-label="Zurück zur Suche">
+          <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5 7.5 12l7 7"/></svg>
+        </a>
+        <h1 class="topbar__title" id="settings-title">Einstellungen</h1>
+      </header>
+
+      <div class="settings">
+        <!-- Schriftfarbe -->
+        <section class="settings__group" aria-labelledby="settings-color-title">
+          <h2 class="settings__heading" id="settings-color-title">Schriftfarbe</h2>
+          <div class="settings__preview" aria-hidden="true">
+            <span class="settings__preview-route"><span class="settings__preview-line">3</span> Albisrieden</span>
+            <span class="settings__preview-min">4′</span>
+          </div>
+
+          <ul class="swatches" id="color-swatches" aria-label="Farbvorschläge">
+            <li><button type="button" class="swatch" data-color="#ffd60a" style="--swatch:#ffd60a" aria-label="Gelb" aria-pressed="true" title="Gelb"></button></li>
+            <li><button type="button" class="swatch" data-color="#ff9f0a" style="--swatch:#ff9f0a" aria-label="Orange" aria-pressed="false" title="Orange"></button></li>
+            <li><button type="button" class="swatch" data-color="#ff5a5a" style="--swatch:#ff5a5a" aria-label="Rot" aria-pressed="false" title="Rot"></button></li>
+            <li><button type="button" class="swatch" data-color="#ff6ad5" style="--swatch:#ff6ad5" aria-label="Pink" aria-pressed="false" title="Pink"></button></li>
+            <li><button type="button" class="swatch" data-color="#c77dff" style="--swatch:#c77dff" aria-label="Violett" aria-pressed="false" title="Violett"></button></li>
+            <li><button type="button" class="swatch" data-color="#4da3ff" style="--swatch:#4da3ff" aria-label="Blau" aria-pressed="false" title="Blau"></button></li>
+            <li><button type="button" class="swatch" data-color="#35e0e0" style="--swatch:#35e0e0" aria-label="Türkis" aria-pressed="false" title="Türkis"></button></li>
+            <li><button type="button" class="swatch" data-color="#4dff88" style="--swatch:#4dff88" aria-label="Grün" aria-pressed="false" title="Grün"></button></li>
+            <li><button type="button" class="swatch" data-color="#ffffff" style="--swatch:#ffffff" aria-label="Weiss" aria-pressed="false" title="Weiss"></button></li>
+          </ul>
+
+          <div class="color-custom">
+            <label class="color-custom__label" for="setting-color">Eigene Farbe wählen</label>
+            <div class="color-custom__row">
+              <input class="color-custom__input" id="setting-color" type="color" value="#ffd60a" aria-label="Eigene Farbe wählen">
+              <span class="color-custom__hex" id="settings-color-hex">#FFD60A</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Schriftart -->
+        <section class="settings__group" aria-labelledby="settings-font-title">
+          <h2 class="settings__heading" id="settings-font-title">Schriftart</h2>
+          <div class="options" id="font-options" role="radiogroup" aria-labelledby="settings-font-title">
+            <label class="option">
+              <input class="option__input sr-only" type="radio" name="setting-font" value="jersey10" checked>
+              <span class="option__body">
+                <span class="font-preview--jersey10">Jersey 10</span>
+                <span class="font-preview--jersey10 option__sample">3 Albisrieden · 4′</span>
+              </span>
+            </label>
+            <label class="option">
+              <input class="option__input sr-only" type="radio" name="setting-font" value="pressstart2p">
+              <span class="option__body">
+                <span class="font-preview--pressstart2p">Press Start 2P</span>
+                <span class="font-preview--pressstart2p option__sample">3 Albisrieden · 4′</span>
+              </span>
+            </label>
+            <label class="option">
+              <input class="option__input sr-only" type="radio" name="setting-font" value="vt323">
+              <span class="option__body">
+                <span class="font-preview--vt323">VT323</span>
+                <span class="font-preview--vt323 option__sample">3 Albisrieden · 4′</span>
+              </span>
+            </label>
+            <label class="option">
+              <input class="option__input sr-only" type="radio" name="setting-font" value="pixelifysans">
+              <span class="option__body">
+                <span class="font-preview--pixelifysans">Pixelify Sans</span>
+                <span class="font-preview--pixelifysans option__sample">3 Albisrieden · 4′</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Startansicht -->
+        <section class="settings__group" aria-labelledby="settings-start-title">
+          <h2 class="settings__heading" id="settings-start-title">Startansicht</h2>
+          <p class="settings__hint">Diese Ansicht öffnet die App beim Start.</p>
+          <div class="options" id="start-options" role="radiogroup" aria-labelledby="settings-start-title">
+            <label class="option">
+              <input class="option__input sr-only" type="radio" name="setting-start" value="search" checked>
+              <span class="option__body">
+                <span class="option__title">Suche</span>
+                <span class="option__sample">Haltestelle suchen und Abfahrten öffnen</span>
+              </span>
+            </label>
+            <label class="option">
+              <input class="option__input sr-only" type="radio" name="setting-start" value="favorites">
+              <span class="option__body">
+                <span class="option__title">Favoriten</span>
+                <span class="option__sample">Gespeicherte Haltestellen mit Vorschau</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <button class="btn settings__reset" id="settings-reset" type="button">Auf Standard zurücksetzen</button>
+        <p class="settings__hint settings__hint--center">Einstellungen werden auf diesem Gerät gespeichert.</p>
+      </div>
+    </section>
+
+    <!-- ===================== 4 · Abfahrtstafel ===================== -->
     <section class="view" id="view-board" aria-labelledby="board-stop" hidden>
       <header class="topbar topbar--board">
         <a class="iconbtn iconbtn--back" id="board-back" href="#/" aria-label="Zurück">

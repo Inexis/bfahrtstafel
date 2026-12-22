@@ -1,13 +1,14 @@
 /*
  * Abfahrtstafel Zürich
  * ---------------------------------------------------------------------------
- * Drei Ansichten in einer Seite (Hash-Navigation):
+ * Vier Ansichten in einer Seite (Hash-Navigation):
  *   #/                     Suche nach einer Haltestelle in Zürich
  *   #/favoriten            gespeicherte Haltestellen
+ *   #/einstellungen        Schriftfarbe, Schriftart, Startansicht
  *   #/haltestelle/<id>     Abfahrtstafel: Minuten bis zur nächsten Abfahrt
  *
  * Daten: transport.opendata.ch (offene Schnittstelle, kein API-Schlüssel).
- * Favoriten werden lokal im Browser gespeichert (localStorage).
+ * Favoriten und Einstellungen werden lokal im Browser gespeichert (localStorage).
  */
 (() => {
   'use strict';
@@ -26,7 +27,33 @@
     searchDelayMs: 250, // Wartezeit beim Tippen, bevor gesucht wird
     maxSearchResults: 8,
     favoritesKey: 'zuerich-abfahrtstafel.favoriten.v1',
+    settingsKey: 'zuerich-abfahrtstafel.einstellungen.v1',
   };
+
+  const SETTINGS_DEFAULTS = { color: '#ffd60a', font: 'jersey10', startView: 'search' };
+  const FONT_IDS = new Set(['jersey10', 'pressstart2p', 'vt323', 'pixelifysans']);
+  const START_VIEWS = new Set(['search', 'favorites']);
+  const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
+
+  // Pixel-Bus-Logo als Raster (16 × 15): '#" = Pixel, '.' = leer.
+  // Wird für das dynamisch eingefärbte Favicon verwendet.
+  const LOGO_GRID = [
+    '....########....',
+    '...##########...',
+    '..##........##..',
+    '..##..####..##..',
+    '..############..',
+    '..##........##..',
+    '..##........##..',
+    '..##........##..',
+    '..##........##..',
+    '..############..',
+    '..##..####..##..',
+    '..##..####..##..',
+    '..############..',
+    '...##......##...',
+    '...##......##...',
+  ];
 
   const TIME_ZONE = 'Europe/Zurich';
   const NOW_WINDOW_MS = 20000; // ab 20 s vor Abfahrt: keine Minuten mehr, nur noch ggf. das Symbol
@@ -50,6 +77,7 @@
     views: {
       search: $('view-search'),
       favorites: $('view-favorites'),
+      settings: $('view-settings'),
       board: $('view-board'),
     },
     searchForm: $('search-form'),
@@ -70,19 +98,31 @@
     boardNotice: $('board-notice'),
     favoriteToggle: $('favorite-toggle'),
 
+    settingsBack: $('settings-back'),
+    settingsColor: $('setting-color'),
+    settingsColorHex: $('settings-color-hex'),
+    settingsSwatches: Array.from(document.querySelectorAll('#color-swatches .swatch')),
+    settingsFontRadios: Array.from(document.querySelectorAll('input[name="setting-font"]')),
+    settingsStartRadios: Array.from(document.querySelectorAll('input[name="setting-start"]')),
+    settingsReset: $('settings-reset'),
+
     tplStar: $('tpl-star'),
     tplWheelchair: $('tpl-wheelchair'),
+    favicon: $('app-favicon'),
   };
 
   // -------------------------------------------------------------------------
   // Zustand
   // -------------------------------------------------------------------------
   const state = {
-    view: null, // 'search' | 'favorites' | 'board'
+    view: null, // 'search' | 'favorites' | 'settings' | 'board'
     returnHash: '#/', // wohin der Zurück-Pfeil auf der Tafel führt
     boardStopHint: null, // { id, name } der gerade angetippten Haltestelle
     backPending: false, // verhindert doppeltes Zurückgehen bei schnellem Doppeltippen
   };
+
+  // Einstellungen (localStorage): Schriftfarbe, Schriftart, Startansicht
+  const settings = { ...SETTINGS_DEFAULTS };
 
   const board = {
     stop: null, // { id, name }
@@ -121,6 +161,7 @@
   function parseRoute() {
     const hash = window.location.hash || '#/';
     if (hash === '#/favoriten') return { name: 'favorites' };
+    if (hash === '#/einstellungen') return { name: 'settings' };
     const boardMatch = hash.match(/^#\/haltestelle\/(\d+)$/);
     if (boardMatch) return { name: 'board', stopId: boardMatch[1] };
     return { name: 'search' };
@@ -177,6 +218,10 @@
       showView('favorites');
       document.title = 'Favoriten · Abfahrtstafel';
       enterFavorites();
+    } else if (route.name === 'settings') {
+      showView('settings');
+      document.title = 'Einstellungen · Abfahrtstafel';
+      renderSettings();
     } else {
       showView('search');
       document.title = 'Suchen · Abfahrtstafel';
@@ -218,6 +263,148 @@
     const target = boardHash(stop.id);
     if (window.location.hash === target) handleRoute();
     else window.location.hash = target;
+  }
+
+  // =========================================================================
+  // Einstellungen (Schriftfarbe, Schriftart, Startansicht)
+  // =========================================================================
+
+  function loadSettings() {
+    try {
+      const raw = window.localStorage.getItem(CONFIG.settingsKey);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (!parsed || typeof parsed !== 'object') return;
+
+      if (typeof parsed.color === 'string' && COLOR_PATTERN.test(parsed.color)) {
+        settings.color = parsed.color.toLowerCase();
+      }
+      if (FONT_IDS.has(parsed.font)) settings.font = parsed.font;
+      if (START_VIEWS.has(parsed.startView)) settings.startView = parsed.startView;
+    } catch (error) {
+      // Ungültige oder nicht verfügbare Daten – Standardwerte bleiben.
+    }
+  }
+
+  function saveSettings() {
+    try {
+      window.localStorage.setItem(CONFIG.settingsKey, JSON.stringify(settings));
+    } catch (error) {
+      // Speicher nicht verfügbar (z. B. privater Modus) – gilt für diese Sitzung.
+    }
+  }
+
+  /** Baut das Pixel-Bus-Logo als SVG in der gewünschten Farbe (für das Favicon). */
+  function buildLogoSvg(color) {
+    const blocks = [];
+    for (let row = 0; row < LOGO_GRID.length; row++) {
+      const line = LOGO_GRID[row];
+      for (let col = 0; col < 16; col++) {
+        if (line[col] === '#') {
+          blocks.push(
+            `<rect x="${col + 0.07}" y="${row + 0.07}" width="0.86" height="0.86" rx="0.12"/>`
+          );
+        }
+      }
+    }
+    return (
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 15">' +
+      '<rect width="16" height="15" fill="#000000"/>' +
+      `<g fill="${color}">${blocks.join('')}</g>` +
+      '</svg>'
+    );
+  }
+
+  /** Färbt das Favicon (Tab-/Lesezeichen-Logo) passend zur Schriftfarbe ein. */
+  function updateFavicon() {
+    if (!els.favicon) return;
+    const svg = buildLogoSvg(settings.color);
+    els.favicon.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  }
+
+  /** Überträgt Farbe und Schriftart auf die Seite (CSS-Variablen + Favicon). */
+  function applySettings() {
+    document.documentElement.style.setProperty('--yellow', settings.color);
+    document.documentElement.dataset.font = settings.font;
+    updateFavicon();
+  }
+
+  /** Hält Farbvorschau, Hex-Anzeige und Farbfelder aktuell. */
+  function updateColorControls() {
+    if (els.settingsColorHex) {
+      els.settingsColorHex.textContent = settings.color.toUpperCase();
+    }
+    for (const swatch of els.settingsSwatches) {
+      swatch.setAttribute('aria-pressed', swatch.dataset.color === settings.color ? 'true' : 'false');
+    }
+  }
+
+  /** Füllt die Einstellungsansicht mit den gespeicherten Werten. */
+  function renderSettings() {
+    if (els.settingsColor) els.settingsColor.value = settings.color;
+    updateColorControls();
+    for (const radio of els.settingsFontRadios) {
+      radio.checked = radio.value === settings.font;
+    }
+    for (const radio of els.settingsStartRadios) {
+      radio.checked = radio.value === settings.startView;
+    }
+  }
+
+  function setSettingsColor(color) {
+    if (!COLOR_PATTERN.test(color)) return;
+    settings.color = color.toLowerCase();
+    applySettings();
+    saveSettings();
+    updateColorControls();
+  }
+
+  function initSettingsControls() {
+    if (els.settingsColor) {
+      // Live-Vorschau, während im nativen Farbwähler gezogen wird.
+      els.settingsColor.addEventListener('input', () => {
+        const color = els.settingsColor.value;
+        if (!COLOR_PATTERN.test(color)) return;
+        settings.color = color.toLowerCase();
+        applySettings();
+        saveSettings();
+        updateColorControls();
+      });
+    }
+
+    for (const swatch of els.settingsSwatches) {
+      swatch.addEventListener('click', () => {
+        setSettingsColor(swatch.dataset.color || '');
+        if (els.settingsColor) els.settingsColor.value = settings.color;
+      });
+    }
+
+    for (const radio of els.settingsFontRadios) {
+      radio.addEventListener('change', () => {
+        if (!radio.checked || !FONT_IDS.has(radio.value)) return;
+        settings.font = radio.value;
+        applySettings();
+        saveSettings();
+      });
+    }
+
+    for (const radio of els.settingsStartRadios) {
+      radio.addEventListener('change', () => {
+        if (!radio.checked || !START_VIEWS.has(radio.value)) return;
+        settings.startView = radio.value;
+        saveSettings();
+      });
+    }
+
+    if (els.settingsReset) {
+      els.settingsReset.addEventListener('click', () => {
+        settings.color = SETTINGS_DEFAULTS.color;
+        settings.font = SETTINGS_DEFAULTS.font;
+        settings.startView = SETTINGS_DEFAULTS.startView;
+        applySettings();
+        saveSettings();
+        renderSettings();
+      });
+    }
   }
 
   // =========================================================================
@@ -1144,6 +1331,11 @@
     goBackTo('#/');
   });
 
+  els.settingsBack.addEventListener('click', (event) => {
+    event.preventDefault();
+    goBackTo('#/');
+  });
+
   // Service Worker für die gehostete Version (Android/iPhone): cached die
   // App-Hülle, damit die App auch ohne Verbindung startet. Beim lokalen Öffnen
   // per file:// ist das nicht möglich und wird deshalb übersprungen.
@@ -1155,5 +1347,23 @@
     });
   }
 
-  handleRoute();
+  /** Startet die App – bei eingestellter Startansicht „Favoriten“ direkt dort. */
+  function startApp() {
+    const hash = window.location.hash;
+    if ((!hash || hash === '#/') && settings.startView === 'favorites') {
+      try {
+        window.history.replaceState(null, '', '#/favoriten');
+      } catch (error) {
+        window.location.hash = '#/favoriten';
+        return; // hashchange übernimmt die Navigation
+      }
+    }
+    handleRoute();
+  }
+
+  loadSettings();
+  applySettings();
+  initSettingsControls();
+  renderSettings();
+  startApp();
 })();
