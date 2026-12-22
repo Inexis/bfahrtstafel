@@ -1341,9 +1341,28 @@
   // per file:// ist das nicht möglich und wird deshalb übersprungen.
   if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch((error) => {
-        console.warn('[Abfahrtstafel] Service Worker konnte nicht registriert werden:', error);
+      // Läuft bereits ein Service Worker (z. B. alte App-Version)? Dann wird
+      // die Seite einmal neu geladen, sobald der neue Worker übernimmt.
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let reloadedForUpdate = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (!hadController || reloadedForUpdate) return;
+        reloadedForUpdate = true;
+        window.location.reload();
       });
+
+      navigator.serviceWorker
+        .register('./sw.js', { updateViaCache: 'none' })
+        .then((registration) => {
+          // Beim Zurückkehren in die App (z. B. installierte PWA aus dem
+          // Hintergrund) nach einer neuen Version suchen.
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) registration.update().catch(() => {});
+          });
+        })
+        .catch((error) => {
+          console.warn('[Abfahrtstafel] Service Worker konnte nicht registriert werden:', error);
+        });
     });
   }
 

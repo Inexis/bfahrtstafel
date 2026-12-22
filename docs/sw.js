@@ -9,7 +9,7 @@
  * - Abfahrtsdaten (transport.opendata.ch): werden nie abgefangen – die App
  *   zeigt bei fehlender Verbindung ihre eigenen Hinweise.
  */
-const CACHE = 'abfahrtstafel-shell-v4';
+const CACHE = 'abfahrtstafel-shell-v5';
 
 const SHELL = [
   './index.html',
@@ -58,7 +58,9 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return; // API & Co. immer direkt ans Netz
 
   event.respondWith(
-    fetch(request)
+    // cache: 'no-cache' umgeht die HTTP-Cache-Dauer von GitHub Pages (10 Min.)
+    // und prüft beim Server, ob sich HTML/CSS/JS geändert haben.
+    fetch(request, { cache: 'no-cache' })
       .then((response) => {
         if (response && response.ok) {
           const copy = response.clone();
