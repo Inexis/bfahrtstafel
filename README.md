@@ -63,16 +63,15 @@ about a minute. The first time, a browser window asks you to sign in to GitHub o
 - Right side: minutes until arrival with an apostrophe (`4′`), counted down every second.
 - **Due now:** the right side stays blank.
 - **Late:** delays are not shown as `+2′`; the board counts down to the real expected arrival
-  (2′ wait + 2′ delay → `4′`). Late rows show the yellow wheelchair symbol in front of the
-  minutes – here it means *late*, nothing else. On-time rows have no symbol.
+  (2′ wait + 2′ delay → `4′`). Late and on-time rows look the same.
 - Refreshes every 20 seconds, keeps counting between refreshes, backs off when offline and
   shows a short German status line.
 
 **Favoriten** (button top right on the search page)
 - Tap the star in the board header to save or remove a stop.
 - Each saved stop shows its **next 3 departures** right underneath (line + destination + minutes,
-  same rules as the board: countdown every second, wheelchair symbol for late rows, due-now
-  blank, refreshes every 20 seconds, next departure slides in).
+  same rules as the board: countdown every second, due-now blank, refreshes every 20 seconds,
+  next departure slides in).
 - Tap the stop name (or its departure preview) to open the full board, tap the filled star to
   remove the stop.
 - Stored in the browser (`localStorage`), so they survive closing and reopening the app.

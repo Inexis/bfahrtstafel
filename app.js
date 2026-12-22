@@ -107,7 +107,6 @@
     settingsReset: $('settings-reset'),
 
     tplStar: $('tpl-star'),
-    tplWheelchair: $('tpl-wheelchair'),
     favicon: $('app-favicon'),
   };
 
@@ -1100,7 +1099,7 @@
       if (remainingMs <= -DROP_AFTER_MS) continue; // schon abgefahren
 
       // Minuten bis zur erwarteten Abfahrt (Fahrplan + Verspätung).
-      // Kurz vor der Abfahrt keine Zahl mehr – dann bleibt nur das Symbol, falls verspätet.
+      // Kurz vor der Abfahrt keine Zahl mehr.
       const isDueNow = remainingMs <= NOW_WINDOW_MS;
       const minutes = isDueNow ? null : Math.max(1, Math.ceil(remainingMs / 60000));
 
@@ -1218,25 +1217,10 @@
 
     route.append(line, document.createTextNode(' '), destination);
 
-    // Rechts: bei Verspätung der Symbol-Slot mit dem gelben Rollstuhl-Symbol,
-    // danach die Minuten (4′). Der Slot ist gleich breit und gleich weit von
-    // der Zeitspalte entfernt wie der Stern von der Uhr in der Kopfzeile –
-    // so steht das Rollstuhl-Symbol exakt unter dem Stern. Die Zeitspalte hat
-    // in jeder Zeile dieselbe Breite (auch ohne Zahl, z. B. bei "Abfahrt jetzt").
+    // Rechts: die Minuten (4′). Die Zeitspalte hat in jeder Zeile dieselbe
+    // Breite (auch ohne Zahl, z. B. bei "Abfahrt jetzt").
     const right = document.createElement('span');
     right.className = 'dep__right';
-
-    if (dep.late) {
-      const note = document.createElement('span');
-      note.className = 'sr-only';
-      note.textContent = 'verspätet ';
-      right.appendChild(note);
-
-      const iconSlot = document.createElement('span');
-      iconSlot.className = 'dep__icon';
-      iconSlot.appendChild(createWheelchairIcon());
-      right.appendChild(iconSlot);
-    }
 
     const minutes = document.createElement('span');
     minutes.className = 'dep__minutes';
@@ -1245,10 +1229,6 @@
 
     row.append(route, right);
     return row;
-  }
-
-  function createWheelchairIcon() {
-    return els.tplWheelchair.content.firstElementChild.cloneNode(true);
   }
 
   function createStarIcon() {

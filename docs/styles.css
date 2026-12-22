@@ -100,12 +100,11 @@
   --tint: color-mix(in srgb, var(--yellow) 10%, transparent);
 
   /* Rechte Spalte der Abfahrtstafel: gemeinsame Masse für Kopfzeile
-     (Stern + Uhr) und Zeilen (Rollstuhl-Slot + Minuten). */
+     (Stern + Uhr) und Zeilen (Minuten). */
   --board-num-size: calc(clamp(22px, 5.6vw, 31px) * var(--font-scale)); /* Schriftgrösse Uhr und Minuten */
-  --board-icon-size: calc(clamp(22px, 5.6vw, 31px) * 1.04); /* Rollstuhl-Symbol, unabhängig von der Schriftart */
-  --board-icon-slot: 38px; /* Breite des Symbol-Slots (Stern / Rollstuhl) */
+  --board-icon-slot: 38px; /* Breite des Stern-Slots */
   --board-time-col: 5ch; /* Breite der Zeitspalte, rechtsbündig */
-  --board-col-gap: 8px; /* Abstand zwischen Symbol-Slot und Zeit */
+  --board-col-gap: 8px; /* Abstand zwischen Stern und Uhr */
 
   --font: "Jersey 10", "Courier New", ui-monospace, monospace;
   /* Jede Schrift hat eigene Proportionen. --font-scale passt die
@@ -561,9 +560,8 @@ button {
 
 .fav__rows {
   /* Kompaktere Masse, aber dieselben Bausteine wie die grosse Tafel:
-     [Rollstuhl-Slot bei Verspätung] [Minuten, rechtsbündig]. */
+     [Minuten, rechtsbündig]. */
   --board-num-size: calc(clamp(18px, 4.6vw, 23px) * var(--font-scale));
-  --board-icon-size: calc(clamp(18px, 4.6vw, 23px) * 1.04);
   --board-icon-slot: 28px;
   --board-time-col: 4.8ch;
   --board-col-gap: 6px;
@@ -648,7 +646,7 @@ button {
   flex-direction: column;
 }
 
-/* Eine Abfahrtszeile: "3 Albisrieden" links, rechts [Rollstuhl?] 4′ */
+/* Eine Abfahrtszeile: "3 Albisrieden" links, rechts 4′ */
 .dep {
   display: flex;
   align-items: center;
@@ -680,27 +678,16 @@ button {
   overflow-wrap: break-word;
 }
 
-/* Rechts: [Symbol-Slot mit Rollstuhl, nur bei Verspätung] [Minuten].
-   Der Slot ist gleich breit und gleich weit von der Zeitspalte entfernt
-   wie Stern und Uhr in der Kopfzeile; die Zeitspalte ist rechtsbündig und
-   in jeder Zeile gleich breit – so stehen die Symbole exakt untereinander,
-   auch wenn die Minuten ein- oder dreistellig sind. */
+/* Rechts: die Minuten. Die Zeitspalte ist rechtsbündig und in jeder Zeile
+   gleich breit – so stehen die Minuten exakt unter der Uhr, auch wenn sie
+   ein- oder dreistellig sind. */
 .dep__right {
   flex: none;
   display: flex;
   align-items: center;
-  gap: var(--board-col-gap);
   font-size: var(--board-num-size);
   font-weight: 700;
   line-height: 1.16;
-}
-
-.dep__icon {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--board-icon-slot);
 }
 
 .dep__minutes {
@@ -709,13 +696,6 @@ button {
   text-align: right;
   letter-spacing: 0.01em;
   white-space: nowrap;
-}
-
-/* Rollstuhl-Symbol nur bei Verspätung, in Gelb wie der Rest */
-.icon--wheelchair {
-  width: var(--board-icon-size);
-  height: var(--board-icon-size);
-  color: var(--yellow);
 }
 
 .board__notice {
@@ -998,7 +978,6 @@ html[data-font="pressstart2p"] .settings__preview-route {
 @media (max-width: 359px) {
   :root {
     --board-num-size: calc(20px * var(--font-scale));
-    --board-icon-size: calc(20px * 1.04);
     --board-icon-slot: 32px;
   }
 

@@ -180,8 +180,8 @@
           <svg class="icon icon--arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5 7.5 12l7 7"/></svg>
         </a>
         <h1 class="topbar__title board__stop" id="board-stop">…</h1>
-        <!-- Rechte Spalte: Stern + Uhr. Gleiche Breiten wie in den Abfahrtszeilen
-             (Rollstuhl-Slot + Minuten), damit die Symbole untereinander stehen. -->
+        <!-- Rechte Spalte: Stern + Uhr. Gleiche Breiten wie die Minuten in den
+             Abfahrtszeilen, damit alles untereinander steht. -->
         <div class="board__meta">
           <button class="iconbtn iconbtn--star" id="favorite-toggle" type="button" aria-label="Zu Favoriten hinzufügen" aria-pressed="false" disabled>
             <svg class="icon icon--star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8l2.8 5.7 6.3.9-4.5 4.4 1 6.2L12 17.1 6.4 20l1-6.2L2.9 9.4l6.3-.9z"/></svg>
@@ -202,22 +202,6 @@
   <!-- Vorlagen -->
   <template id="tpl-star">
     <svg class="icon icon--star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8l2.8 5.7 6.3.9-4.5 4.4 1 6.2L12 17.1 6.4 20l1-6.2L2.9 9.4l6.3-.9z"/></svg>
-  </template>
-
-  <!-- Rollstuhl-Symbol: erscheint nur bei verspäteten Abfahrten -->
-  <template id="tpl-wheelchair">
-    <svg class="icon icon--wheelchair" viewBox="0 0 28 28" aria-hidden="true" focusable="false">
-      <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M14.8 8.4 13.8 15.2"/>
-        <path d="M13.8 15.4h5.6"/>
-        <path d="M19.4 15.6v6.2"/>
-        <path d="M19.4 21.8h3.8"/>
-        <path d="M15.2 10.2 20.2 11.2" stroke-width="2.6"/>
-      </g>
-      <circle cx="10.8" cy="19" r="5.4" fill="none" stroke="currentColor" stroke-width="2.4"/>
-      <circle cx="10.8" cy="19" r="1.4" fill="currentColor"/>
-      <circle cx="16.2" cy="5.4" r="2.6" fill="currentColor"/>
-    </svg>
   </template>
 
   <script src="app.js"></script>
