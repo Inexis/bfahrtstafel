@@ -61,7 +61,7 @@ about a minute. The first time, a browser window asks you to sign in to GitHub o
 - Exactly **6 rows**: line + destination (e.g. `3 Albisrieden`, `S6 Uetikon`; the `Zürich, ` /
   `Zürich ` prefix is stripped from destinations).
 - Right side: minutes until arrival with an apostrophe (`4′`), counted down every second.
-- **Due now:** the right side stays blank.
+- **Due now:** the right side shows the pixel bus logo instead of a number.
 - **Late:** delays are not shown as `+2′`; the board counts down to the real expected arrival
   (2′ wait + 2′ delay → `4′`). Late and on-time rows look the same.
 - Refreshes every 20 seconds, keeps counting between refreshes, backs off when offline and
@@ -70,8 +70,8 @@ about a minute. The first time, a browser window asks you to sign in to GitHub o
 **Favoriten** (button top right on the search page)
 - Tap the star in the board header to save or remove a stop.
 - Each saved stop shows its **next 3 departures** right underneath (line + destination + minutes,
-  same rules as the board: countdown every second, due-now blank, refreshes every 20 seconds,
-  next departure slides in).
+  same rules as the board: countdown every second, bus logo when due now, refreshes every
+  20 seconds, next departure slides in).
 - Tap the stop name (or its departure preview) to open the full board, tap the filled star to
   remove the stop.
 - Stored in the browser (`localStorage`), so they survive closing and reopening the app.

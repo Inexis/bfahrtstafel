@@ -698,6 +698,21 @@ button {
   white-space: nowrap;
 }
 
+/* „Abfahrt jetzt“: statt der leeren Minuten das Pixel-Bus-Logo */
+.dep__minutes--now {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.bus-icon {
+  display: block;
+  flex: none;
+  width: 1.12em;
+  height: 1.05em;
+  color: var(--yellow);
+}
+
 .board__notice {
   margin: 18px 0 0;
   color: var(--yellow-soft);

@@ -9,7 +9,7 @@
  * - Abfahrtsdaten (transport.opendata.ch): werden nie abgefangen – die App
  *   zeigt bei fehlender Verbindung ihre eigenen Hinweise.
  */
-const CACHE = 'abfahrtstafel-shell-v5';
+const CACHE = 'abfahrtstafel-shell-v6';
 
 const SHELL = [
   './index.html',
